@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オーラルフレイル 危険度チェック｜えびすまほ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background: #f5f4f0;
+    color: #222;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .screen { display: none; padding: 24px 20px 40px; max-width: 480px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* ヘッダー */
+  .logo {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .logo-bar {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+  }
+  .logo-bar span {
+    display: inline-block;
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  /* イントロ画面 */
+  .intro-badge {
+    display: inline-block;
+    background: #e8f4ed;
+    color: #1a7a45;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .intro-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    color: #1a1a1a;
+  }
+  .intro-title span { color: #2563a8; }
+  .intro-lead {
+    font-size: 15px;
+    color: #444;
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+  .intro-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e6e0;
+  }
+  .intro-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2563a8;
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+  .intro-card p {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.8;
+  }
+  .symptom-list {
+    list-style: none;
+    margin-top: 8px;
+  }
+  .symptom-list li {
+    font-size: 14px;
+    color: #444;
+    padding: 4px 0;
+    padding-left: 20px;
+    position: relative;
+  }
+  .symptom-list li::before {
+    content: "•";
+    position: absolute;
+    left: 6px;
+    color: #2563a8;
+  }
+  .chain-box {
+    background: #fef9ec;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #7a5a00;
+    line-height: 1.8;
+    border: 1px solid #f5e5a0;
+  }
+  .chain-box strong { color: #5a3f00; }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: #2563a8;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+  .start-btn:active { opacity: 0.85; }
+
+  /* チェック画面 */
+  .check-header {
+    margin-bottom: 20px;
+  }
+  .check-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+  .progress-wrap {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .progress-dot {
+    height: 5px;
+    flex: 1;
+    border-radius: 3px;
+    background: #ddd;
+    transition: background 0.2s;
+  }
+  .progress-dot.done { background: #2563a8; }
+  .progress-text {
+    font-size: 12px;
+    color: #888;
+  }
+
+  .q-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 12px;
+    border: 1px solid #e8e6e0;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: #2563a8; }
+  .q-num {
+    font-size: 12px;
+    color: #2563a8;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 15px;
+    color: #222;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .q-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .q-btn {
+    padding: 12px;
+    font-size: 15px;
+    border: 1.5px solid #ccc;
+    border-radius: 12px;
+    background: #fff;
+    color: #444;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .q-btn:active { opacity: 0.75; }
+  .q-btn.sel-yes {
+    background: #e8f0fb;
+    border-color: #2563a8;
+    color: #2563a8;
+    font-weight: 700;
+  }
+  .q-btn.sel-no {
+    background: #f2f2f2;
+    border-color: #888;
+    color: #444;
+    font-weight: 700;
+  }
+
+  /* 結果画面 */
+  .result-header { margin-bottom: 24px; }
+  .result-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+  }
+  .score-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e6e0;
+    text-align: center;
+  }
+  .score-label { font-size: 13px; color: #888; margin-bottom: 4px; }
+  .score-num {
+    font-size: 52px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .score-unit { font-size: 18px; color: #888; font-weight: 400; }
+  .verdict {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 20px;
+    margin-top: 12px;
+  }
+  .verdict-low { background: #e8f4ed; color: #1a7a45; }
+  .verdict-mid { background: #fef3dc; color: #8a5c00; }
+  .verdict-high { background: #fdecea; color: #b02020; }
+
+  .result-desc {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e6e0;
+    font-size: 14px;
+    color: #444;
+    line-height: 1.8;
+  }
+
+  .exercise-card {
+    background: #f0f6ff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #c8dcf5;
+  }
+  .exercise-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2563a8;
+    margin-bottom: 12px;
+  }
+  .exercise-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid #e0eaf8;
+  }
+  .exercise-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+  .exercise-desc {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.7;
+  }
+  .exercise-highlight {
+    display: inline-block;
+    background: #e8f0fb;
+    color: #2563a8;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    margin: 6px 4px 0 0;
+    letter-spacing: 0.1em;
+  }
+
+  .ref-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e6e0;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.8;
+  }
+  .ref-card a { color: #2563a8; word-break: break-all; }
+
+  .retry-btn {
+    width: 100%;
+    padding: 16px;
+    background: #fff;
+    color: #2563a8;
+    border: 2px solid #2563a8;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .retry-btn:active { opacity: 0.75; }
+  .share-btn {
+    width: 100%;
+    padding: 16px;
+    background: #06c755;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .share-btn:active { opacity: 0.85; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 32px;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<!-- ① イントロ画面 -->
+<div class="screen active" id="screen-intro">
+  <div class="logo">
+    <div class="logo-bar">
+      <span style="width:28px;background:#e87070;"></span>
+      <span style="width:14px;background:#b06ec0;"></span>
+      <span style="width:28px;background:#5080d0;"></span>
+    </div>
+    えびすまほ
+  </div>
+
+  <div class="intro-badge">今日のテーマ</div>
+  <h1 class="intro-title">お口の健康、<br><span>大丈夫ですか？</span></h1>
+  <p class="intro-lead">
+    「オーラルフレイル」という言葉を聞いたことがありますか？<br>
+    お口のささいな衰えが、全身の健康に影響することがわかってきました。
+  </p>
+
+  <div class="intro-card">
+    <p class="intro-card-title">オーラルフレイルとは？</p>
+    <p>「噛む」「飲み込む」「話す」といった<strong>お口の働きが少しずつ衰えはじめること</strong>です。こんな経験はありませんか？</p>
+    <ul class="symptom-list">
+      <li>最近、固いものが食べにくくなった</li>
+      <li>お茶や汁物でむせることがある</li>
+      <li>滑舌が悪くなった気がする</li>
+      <li>口が乾きやすくなった</li>
+    </ul>
+    <div class="chain-box">
+      <strong>口の衰え → 食べる力が落ちる → 栄養が偏る → 体全体が弱る</strong><br>
+      この「負の連鎖」に早く気づくことが大切です。
+    </div>
+  </div>
+
+  <div class="intro-card">
+    <p class="intro-card-title">今日やること</p>
+    <p>8つの質問に「はい」「いいえ」でお答えください。<br>点数が自動で計算され、危険度がわかります。<br><br>所要時間：<strong>約2〜3分</strong></p>
+  </div>
+
+  <button class="start-btn" onclick="goCheck()">チェックをはじめる →</button>
+
+  <p class="footer-note">えびすまほ（恵比寿でスマホを楽しむ会）</p>
+</div>
+
+<!-- ② チェック画面 -->
+<div class="screen" id="screen-check">
+  <div class="logo">
+    <div class="logo-bar">
+      <span style="width:28px;background:#e87070;"></span>
+      <span style="width:14px;background:#b06ec0;"></span>
+      <span style="width:28px;background:#5080d0;"></span>
+    </div>
+    えびすまほ
+  </div>
+
+  <div class="check-header">
+    <p class="check-title">オーラルフレイル 危険度チェック</p>
+    <div class="progress-wrap" id="progressDots"></div>
+    <p class="progress-text" id="progressText">0 / 8 問</p>
+  </div>
+
+  <div id="questions"></div>
+</div>
+
+<!-- ③ 結果画面 -->
+<div class="screen" id="screen-result">
+  <div class="logo">
+    <div class="logo-bar">
+      <span style="width:28px;background:#e87070;"></span>
+      <span style="width:14px;background:#b06ec0;"></span>
+      <span style="width:28px;background:#5080d0;"></span>
+    </div>
+    えびすまほ
+  </div>
+
+  <p class="result-title">チェック結果</p>
+
+  <div class="score-card">
+    <p class="score-label">合計点数</p>
+    <p class="score-num" id="scoreNum">0<span class="score-unit"> 点</span></p>
+    <div id="verdictBadge"></div>
+  </div>
+
+  <div class="result-desc" id="resultDesc"></div>
+
+  <div class="exercise-card">
+    <p class="exercise-title">🦷 口腔体操をやってみましょう</p>
+
+    <div class="exercise-item">
+      <p class="exercise-name">パタカラ体操</p>
+      <p class="exercise-desc">それぞれ8回ずつ、はっきり発音しましょう。</p>
+      <span class="exercise-highlight">パ</span>
+      <span class="exercise-highlight">タ</span>
+      <span class="exercise-highlight">カ</span>
+      <span class="exercise-highlight">ラ</span>
+    </div>
+
+    <div class="exercise-item">
+      <p class="exercise-name">口の体操</p>
+      <p class="exercise-desc">「ウー」と口をすぼめて、「イー」と横に大きく開く。これを数回くり返しましょう。</p>
+    </div>
+
+    <div class="exercise-item">
+      <p class="exercise-name">早口言葉（滑舌体操）</p>
+      <p class="exercise-desc">口を大きく動かしながら3回続けて言いましょう。</p>
+      <p class="exercise-desc" style="margin-top:6px;">「なまむぎ　なまごめ　なまたまご」</p>
+    </div>
+  </div>
+
+  <div class="ref-card">
+    <strong>出典</strong><br>
+    国立長寿医療研究センター「これってオーラルフレイル？」<br>
+    <a href="https://www.ncgg.go.jp/hospital/navi/39.html" target="_blank">https://www.ncgg.go.jp/hospital/navi/39.html</a><br>
+    Tanaka T, Iijima K. J Gerontol A Biol Sci Med Sci, 73, 2018.
+  </div>
+
+  <button class="retry-btn" onclick="goRetry()">もう一度チェックする</button>
+  <button class="share-btn" onclick="goShare()">LINEで友だちに送る</button>
+
+  <p class="footer-note">えびすまほ（恵比寿でスマホを楽しむ会）</p>
+</div>
+
+<script>
+const qs = [
+  { text: "半年前と比べて、堅い物が食べにくくなった", yes: 2, no: 0 },
+  { text: "お茶や汁物でむせることがある", yes: 2, no: 0 },
+  { text: "義歯（入れ歯）を入れている", yes: 2, no: 0 },
+  { text: "口の渇きが気になる", yes: 1, no: 0 },
+  { text: "半年前と比べて、外出が少なくなった", yes: 1, no: 0 },
+  { text: "さきイカ・たくあんくらいの堅さの食べ物を噛むことができる", yes: 0, no: 1 },
+  { text: "1日に2回以上、歯を磨く", yes: 0, no: 1 },
+  { text: "1年に1回以上、歯医者に行く", yes: 0, no: 1 }
+];
+
+let answers = new Array(qs.length).fill(null);
+
+function goCheck() {
+  show('screen-check');
+  renderCheck();
+}
+
+function goRetry() {
+  answers = new Array(qs.length).fill(null);
+  show('screen-check');
+  renderCheck();
+}
+
+function goShare() {
+  const url = encodeURIComponent(location.href);
+  const text = encodeURIComponent('えびすまほ｜オーラルフレイル 危険度チェック');
+  window.open('https://line.me/R/share?text=' + text + '%0A' + url, '_blank');
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderCheck() {
+  const done = answers.filter(a => a !== null).length;
+  const dots = document.getElementById('progressDots');
+  dots.innerHTML = qs.map((_, i) =>
+    `<div class="progress-dot${answers[i] !== null ? ' done' : ''}"></div>`
+  ).join('');
+  document.getElementById('progressText').textContent = `${done} / ${qs.length} 問`;
+
+  const container = document.getElementById('questions');
+  container.innerHTML = qs.map((q, i) => {
+    const a = answers[i];
+    return `<div class="q-card${a !== null ? ' answered' : ''}" id="q${i}">
+      <p class="q-num">質問 ${i+1}</p>
+      <p class="q-text">${q.text}</p>
+      <div class="q-btns">
+        <button class="q-btn${a === 'yes' ? ' sel-yes' : ''}" onclick="answer(${i},'yes')">はい</button>
+        <button class="q-btn${a === 'no' ? ' sel-no' : ''}" onclick="answer(${i},'no')">いいえ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function answer(idx, val) {
+  answers[idx] = val;
+  renderCheck();
+  const allDone = answers.every(a => a !== null);
+  if (allDone) {
+    setTimeout(showResult, 300);
+  } else {
+    const next = answers.findIndex(a => a === null);
+    if (next !== -1) {
+      const el = document.getElementById('q' + next);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function showResult() {
+  let total = 0;
+  answers.forEach((a, i) => { total += qs[i][a]; });
+
+  document.getElementById('scoreNum').innerHTML = `${total}<span class="score-unit"> 点</span>`;
+
+  const badge = document.getElementById('verdictBadge');
+  const desc = document.getElementById('resultDesc');
+
+  if (total <= 2) {
+    badge.innerHTML = '<span class="verdict verdict-low">危険性は低い</span>';
+    desc.innerHTML = '<strong>お口の状態は良好です。</strong><br>引き続き毎日の歯みがきや定期的な歯科受診を続けましょう。口腔体操を日課にするとさらに安心です。';
+  } else if (total === 3) {
+    badge.innerHTML = '<span class="verdict verdict-mid">危険性あり（要注意）</span>';
+    desc.innerHTML = '<strong>オーラルフレイルの危険性があります。</strong><br>口腔体操を毎日の習慣にしましょう。かかりつけの歯科医への相談もおすすめします。';
+  } else {
+    badge.innerHTML = '<span class="verdict verdict-high">危険性が高い</span>';
+    desc.innerHTML = '<strong>専門的な対応が必要です。</strong><br>早めにかかりつけの歯科医に相談しましょう。口腔体操も毎日続けてみてください。';
+  }
+
+  show('screen-result');
+}
+</script>
+</body>
+</html>
